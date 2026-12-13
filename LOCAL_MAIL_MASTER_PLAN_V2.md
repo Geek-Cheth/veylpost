@@ -19,6 +19,8 @@ This document supersedes the earlier GTK/verification-first master plan. Product
 
 **2026-12-13 · Revised recommendation.** Slint’s status label now uses a polite live region. Orca generated the expected status text for quick reply and inbox on both displays after this change. [Results and limitations](docs/adr/0002-frontend.md#revised-recommendation) support testing Slint software next on physical Ubuntu hardware. The host only supported virtual displays. Native Wayland input methods, audible speech, message navigation and cold startup remain open. The production choice remains open and Phase 1 has not started. A [paired follow-up](docs/adr/0002-frontend.md#performance-after-adding-status-announcements) found similar idle memory and slower X11 quick reply startup with the revised Slint binary.
 
+**2026-12-13 · Physical desktop validation.** The maintainer approved physical testing. A [passive desktop probe](benchmarks/README.md#passive-probe-on-a-logged-in-linux-desktop) distinguishes application registration from accessibility service availability. It limits inspection to the synthetic client and keeps desktop snapshots separate from controlled timing trials. Production selection remains open.
+
 ## 1. Product vision and locked decisions
 
 A notification-first, privacy-first email client that monitors multiple Gmail accounts locally. Users can read a preview, reply, mark read or archive without opening the main client. The full inbox is available when needed, not a permanently running UI. Future providers and operating systems must be possible without replacing the core.
