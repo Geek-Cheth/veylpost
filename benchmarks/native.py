@@ -89,6 +89,21 @@ def inspect_tree(pid):
     return result
 
 
+def observe(proc, status):
+    """Allow late registration without changing the desktop's accessibility settings."""
+    for attempt in range(1, 4):
+        if proc.poll() is not None:
+            raise SystemExit("Prototype exited before measurement")
+        result = inspect_tree(proc.pid)
+        if result["tree"] == "present" or attempt == 3:
+            break
+        time.sleep(.5)
+    if result["tree"] == "absent" and not (status["enabled"] and status["screen_reader_enabled"]):
+        result["tree"] = "unknown"
+    result.update(status, attempts=attempt, scope="static_tree_only")
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("toolkit", choices=("slint", "iced"))
@@ -113,13 +128,10 @@ def main():
                     stdin=sp.DEVNULL, stdout=sp.DEVNULL, stderr=sp.DEVNULL)
     try:
         time.sleep(2)
-        if proc.poll() is not None:
-            raise SystemExit("Prototype exited before measurement")
-        result = inspect_tree(proc.pid)
         mem = sample(proc.pid)
         if proc.poll() is not None or mem["processes"] < 2:
             raise SystemExit("No live prototype and provider pair")
-        result.update(status)
+        result = observe(proc, status)
         result.update(toolkit=args.toolkit, mode=args.mode, backend=args.backend,
                       processes=mem["processes"], pss_kib=mem["pss"], rss_kib=mem["rss"])
         print(json.dumps(result), flush=True)

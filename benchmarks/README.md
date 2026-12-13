@@ -47,7 +47,7 @@ The wrapper starts a private display and D-Bus session. The test creates a tempo
 
 ### Passive probe on a logged-in Linux desktop
 
-Use a terminal in the desktop session and the release workspace with Ubuntu’s python3-dbus package. The probe opens one synthetic window for about two seconds and samples only the process tree it started. It does not send keys, capture the screen or read the clipboard. It checks the desktop accessibility flags without enabling a screen reader. For a manual check, add `--interactive` and close the window with Escape when finished.
+Use a terminal in the desktop session and the release workspace with Ubuntu’s python3-dbus package. The probe opens one synthetic window and samples its process tree two seconds after launch. If no tree is available, it retries twice at half-second intervals. It does not send keys, capture the screen or read the clipboard. It checks the desktop accessibility flags without enabling a screen reader. For a manual check, add `--interactive` and close the window with Escape when finished.
 
 ```sh
 /usr/bin/python3 benchmarks/native.py slint quick
@@ -58,7 +58,7 @@ Use a terminal in the desktop session and the release workspace with Ubuntu’s 
 
 The launcher chooses Wayland when WAYLAND_DISPLAY is set and removes DISPLAY from the client environment. Use `--backend x11` to force X11, which can mean XWayland on a Wayland desktop. Record the session and compositor separately. A running process alone cannot prove that its window presented a frame.
 
-The probe checks AT-SPI bus ownership against the UI PID before reading controls, and outputs only counts and known synthetic control names. A missing tree with accessibility disabled is inconclusive. Unknown means that the bus or query was unavailable. A screen reader flag does not establish that speech was heard. PSS and RSS are one process-tree snapshot in KiB after startup, separate from the repeated idle samples in the timed trials. A forced close after sampling is not a test of graceful shutdown.
+The probe checks AT-SPI bus ownership against the UI PID before reading controls, and outputs only counts and known synthetic control names. The output is marked `static_tree_only`. A missing tree is reported as `unknown` if either accessibility flag was disabled or unavailable at launch, or if the query failed. Even `absent` only records what the registry exposed during the observation window. A present tree does not confirm a visible frame, keyboard focus, announcements or audible speech. PSS and RSS are one process-tree snapshot in KiB after startup, separate from the repeated idle samples in the timed trials. A forced close after sampling is not a test of graceful shutdown.
 
 ### Physical desktop acceptance
 
