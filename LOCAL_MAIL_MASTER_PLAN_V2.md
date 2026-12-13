@@ -21,6 +21,8 @@ This document supersedes the earlier GTK/verification-first master plan. Product
 
 **2026-12-13 · Physical desktop validation.** The maintainer approved physical testing. A [passive desktop probe](benchmarks/README.md#passive-probe-on-a-logged-in-linux-desktop) distinguishes application registration from accessibility service availability. It limits inspection to the synthetic client and keeps desktop snapshots separate from controlled timing trials. Production selection remains open.
 
+**2026-12-13 · Ubuntu laptop evidence.** The [GNOME run](benchmarks/results/ubuntu-laptop.md) completed 56 launches on Wayland and XWayland with five synthetic accounts. Iced used 8.46–9.14 MiB less idle PSS. Only Slint exposed controls on the isolated accessibility bus. Personal accessibility settings were off and unchanged. The application came from `8fa581d`, before Slint’s live region change. Keep Slint as the candidate for interactive testing. Native screen reader speech, keyboard navigation, input methods, scaling and cold startup remain unverified. No production toolkit has been selected.
+
 ## 1. Product vision and locked decisions
 
 A notification-first, privacy-first email client that monitors multiple Gmail accounts locally. Users can read a preview, reply, mark read or archive without opening the main client. The full inbox is available when needed, not a permanently running UI. Future providers and operating systems must be possible without replacing the core.
@@ -228,7 +230,7 @@ Use workspace dependency management, explicit feature boundaries and Cargo.lock 
 
 | Phase | Work | Exit criteria |
 |---|---|---|
-| 0 | Workspace, ADRs, mock provider, comparable UI prototypes and memory harness | Virtual desktop checks recorded. Physical desktop validation and production toolkit approval remain open. |
+| 0 | Workspace, ADRs, mock provider, comparable UI prototypes and memory harness | Physical memory and static control checks recorded. Interactive desktop checks and toolkit approval remain open. |
 | 1 | Daemon, SQLite, IPC, account/sync model, fake clock/keyring, native notifications | Mock new mail triggers alert; UI closed; restart/resume tests |
 | 2 | Quick reply executable and notification activation | Correct mock account/thread; send/error/draft paths; memory measured |
 | 3 | Gmail provider and desktop OAuth development configuration | Real authorized test accounts connect, sync and send with permission; no token leakage |

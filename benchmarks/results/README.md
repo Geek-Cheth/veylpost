@@ -1,6 +1,8 @@
 # Linux reference runs · 2026-12-13
 
-This is a shared, virtualized development host. Results indicate where to investigate. They cannot establish laptop battery life or production budgets.
+See the separate [physical Ubuntu desktop report](ubuntu-laptop.md) for GNOME Wayland and XWayland results.
+
+The runs below used a shared, virtualized development host. Results indicate where to investigate. They cannot establish laptop battery life or production budgets.
 
 - Ubuntu 24.04.5 LTS x86_64, Linux 6.8.0-147-generic, KVM, 4 AMD EPYC virtual CPUs and 7.76 GiB RAM. No CPU pinning or filesystem cache flush. Other host activity was possible.
 - Rust 1.100.1 (20ddd0171), Cargo release profile, CMake 3.28.3, GCC 13.3.0, Pango 1.52.1, Python 3.12.3. The [workspace manifest](../../Cargo.toml) and lockfile fix the crate versions and features. System font DejaVu Sans Book. Build and display dependencies were staged in a user-local prefix from Ubuntu packages. No system installation is required at runtime beyond the linked libraries and fonts.

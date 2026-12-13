@@ -1,6 +1,6 @@
 # ADR 0002 · Frontend evaluation
 
-**Updated on 2026-12-13.** The maintainer approved a further Iced experiment. The [desktop accessibility results](#desktop-accessibility-on-2026-12-13) block production selection of the current Iced build. No toolkit is locked.
+**Updated on 2026-12-13.** The maintainer approved a further Iced experiment. The [desktop accessibility results](#desktop-accessibility-on-2026-12-13) and [GNOME follow-up](#physical-ubuntu-desktop) block production selection of the current Iced build. No toolkit is locked.
 
 ## Initial recommendation from resource measurements
 
@@ -53,7 +53,7 @@ Before locking a frontend, check cold starts, input methods, keyboard-only flows
 
 ## Desktop accessibility on 2026-12-13
 
-The maintainer approved **evaluating Iced further, with Slint as the fallback**. The production choice remains open. The physical Ubuntu desktop was unavailable. We used the original Linux release binaries, a private desktop session, the Orca 46.1 screen reader and an AT-SPI 2.52 registry. Openbox managed the X11 windows. For Wayland we ran the clients in nested Weston. See the [protocol](../../benchmarks/README.md#orca-and-ibus-on-the-shortlisted-prototypes) and [results](../../benchmarks/results/README.md#desktop-accessibility).
+The maintainer approved **evaluating Iced further, with Slint as the fallback**. The production choice remains open. The initial Orca run used a virtual desktop. We used the original Linux release binaries, a private desktop session, the Orca 46.1 screen reader and an AT-SPI 2.52 registry. Openbox managed the X11 windows. For Wayland we ran the clients in nested Weston. See the [protocol](../../benchmarks/README.md#orca-and-ibus-on-the-shortlisted-prototypes) and [results](../../benchmarks/results/README.md#desktop-accessibility).
 
 **Iced fails the screen reader check in this build.** Neither window registered an application tree on either display. Orca produced no named controls. The locked Iced 0.14.0 and iced_winit 0.14.1 manifests expose no AccessKit feature, and their selected Linux dependency graph contains no AccessKit or AT-SPI bridge. A keyboard shortcut cannot supply missing controls, roles, text editing semantics and focus events. Do not commit to an application-specific accessibility bridge before comparing its implementation, maintenance and runtime cost with the fallback.
 
@@ -87,3 +87,11 @@ On X11, quick reply startup was slower with the revised executable in each of th
 | x11 | quick | 5 | slint-baseline | 4 | 16.46 | 22.59 | 16.58 | 87.0 | 0.00 | 9.42 | 17.2 | 5.4 | 11.4 |
 
 Median idle PSS differed by less than 0.1 MiB between the two builds in each case. Active CPU was higher for the revised inbox on both displays and slightly lower for quick reply. On X11 the revised inbox also had a higher paging p95 (45.6 ms versus 22.0 ms). Recheck those costs alongside the quick reply startup on dedicated hardware before drawing a conclusion about responsiveness.
+
+## Physical Ubuntu desktop
+
+The [physical desktop measurements](../../benchmarks/results/ubuntu-laptop.md) strengthen the recommendation to test Slint interactively. On Wayland, Iced used 11.25 MiB for quick reply and 13.35 MiB for the inbox. Slint used 20.36 and 22.11 MiB respectively. The measurements include the synthetic provider. They cannot establish the eventual daemon budget.
+
+The GNOME session had accessibility disabled. In a separate accessibility session on the native displays, Slint exposed the expected controls on both Wayland and XWayland. Iced exposed no application tree. These findings reproduce the earlier static control difference on hardware. The application revision predates Slint’s live region fix. The test provides no evidence of audible announcements on that desktop.
+
+**Decision pending.** Retain Slint for interactive validation. Verify the revised client’s navigation and announcements with a screen reader, native composition, focus return and startup on hardware. Reconsider Iced if it can provide an accessible editor and controls with a measured resource advantage. No framework is locked.
