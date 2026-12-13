@@ -28,3 +28,28 @@ A virtual display omits real input devices, panel refresh, the user’s window m
 Run `benchmarks/run.sh --clipboard` with xclip installed. This resizes each quick window to 640×420, pastes a synthetic multiline string containing Latin, Greek and Arabic text, replaces the clipboard with a sentinel and checks that copying the selection restores the expected UTF-8 bytes. The test uses the initial keyboard focus. No personal clipboard is accessed.
 
 On Ubuntu with at-spi2-core, python3-dbus and dbus-daemon, run `benchmarks/accessibility.sh`. This starts a disposable session bus, accessibility registry and display, then counts accessible roles in each window. Set ATSPI_LIBEXEC if your distribution relocates the registry executables. A desktop frame alone means that no application tree was found in this test. A populated tree does not establish correct labels, tab order, announcement quality or assistive technology compatibility.
+
+### Orca and IBus on the shortlisted prototypes
+
+Run the following from an Ubuntu 24.04 test account with no running Orca instance. Use the locked release workspace and the Xvfb, Weston and AT-SPI packages listed above. The test never replaces an existing screen reader. Ubuntu Orca checks for other instances owned by the same user, even on other displays.
+
+```sh
+apt install openbox orca ibus xdotool xclip
+benchmarks/accessibility.sh --desktop > desktop.jsonl
+```
+
+The wrapper starts a private display and D-Bus session. The test creates a temporary home and runs Orca in English with the audio server disconnected. It reads the speech output Orca generates, removes the private debug log on normal exit and writes only counts, control names and booleans. Do not share debug logs. Never point the automation at a personal desktop.
+
+- On X11, Openbox must activate the test process. The harness waits for the US IBus engine and XIM selection, then replaces the draft via Ctrl+Shift+U, 20ac, Enter. Selecting and copying must return the exact UTF-8 bytes for € after overwriting the clipboard with a sentinel. This covers one commit sequence. It leaves conversion candidates, cancellation and complex preedit behavior open.
+- On nested Weston, only the client uses Wayland. The host screen reader and input driver run on Xvfb. There is no Wayland input method test. Each launch uses a new compositor to avoid sampling the previous window.
+- On both displays, the registry lookup matches each launched PID. Counts use the AT-SPI roles for push button, entry and label. Ctrl+Enter in quick reply or Page Down in inbox must change the footer pixels. The test looks for “bytes” or “accounts” in Orca speech generated within 1.5 seconds of the action. It then sends six Tabs and two reverse Tabs and looks for named push buttons and the Reply entry. Escape must close the window successfully.
+- A successful command means keyboard and input method checks passed and at least one prototype in each view and display provided an Orca reference. Inspect each row separately. An empty control list or missing application registration is an accessibility failure for that prototype. A changed footer alone cannot confirm the operation or its announcement. This test measures generated text, not audible speech, complete reading order or usability.
+
+### Physical desktop acceptance
+
+Use a supported Ubuntu desktop with synthetic fixtures. Record the session, scale factor, input engine, screen reader version and commit. Use the launch commands in the [setup guide](../README.md) and interact manually. Keep the automated driver on its private display.
+
+1. With Orca enabled before launch, confirm that window titles, the sender, subject and reply field are understandable without sight. Repeat after enabling Orca while the window is open.
+2. Check each control in both directions with Tab and Shift+Tab. Confirm a visible focus indicator, correct spoken names, no focus traps and one activation per keypress. Check the accessible status after simulation, empty draft rejection and inbox paging.
+3. Compose, select a candidate, cancel and commit with the desktop input method. Verify that Enter used to choose a candidate does not simulate a reply. Check multiline editing, mixed scripts, zoom and focus return after changing windows.
+4. Read the first and last visible messages after paging in both directions. Check that no stale row or other account is announced. Close with Escape and confirm that the window and mock exit. Report failures with synthetic reproduction steps only.

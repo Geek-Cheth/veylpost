@@ -31,3 +31,11 @@ benchmarks/run.sh --backends x11 --modes quick --rounds 1 --idle 1 --probes 30 >
 benchmarks/run.sh --backends wayland --modes inbox --rounds 1 --idle 1 --probes 30 > paging.jsonl
 benchmarks/run.sh --backends wayland --modes inbox --rounds 5 --probes 2 --idle .35 > startup.jsonl
 ```
+
+## Desktop accessibility
+
+The [desktop protocol](../README.md#orca-and-ibus-on-the-shortlisted-prototypes) runs separately from resource measurements. The same Ubuntu VM used Openbox 3.6.1, Orca 46.1, AT-SPI 2.52.0, IBus 1.5.29 and Weston 13. The desktop helpers came from Ubuntu packages. For this user-local installation the IBus simple engine component pointed to the extracted executable. The optional desktop portal failed to autostart and the XIM bridge warned about an unsupported event type. The active engine and committed text were checked directly.
+
+Early harness trials had an IBus startup race and a missed Slint shortcut after input method composition. A separate X11 diagnostic reproduced a missing repaint with zero delay between modifier and Return. Spacing the key events produced a repaint. The published protocol waits for the XIM selection and active engine and uses an 85 ms xdotool delay for the shortcut. Rapid key combinations remain a limitation to test on hardware. The published files are complete protocol runs. Do not include their timings in the performance comparison.
+
+The [baseline](desktop-baseline.jsonl) uses binaries from commit `8fa581d` with the hashes listed above. Both clients passed the X11 Unicode commit check. Both footers repainted in each session. Iced exposed no tree in any of its four cases. Slint exposed all three named buttons in each case and the Reply entry on both displays. Orca did not generate a recognizable status announcement for either client in the action window.

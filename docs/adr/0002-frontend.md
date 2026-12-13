@@ -1,8 +1,8 @@
 # ADR 0002 · Frontend evaluation
 
-**Proposed on 2026-12-13. Maintainer approval is pending.** Keep Phase 0 open. No production toolkit has been selected.
+**Updated on 2026-12-13.** The maintainer approved a further Iced experiment. The [desktop accessibility results](#desktop-accessibility-on-2026-12-13) block production selection of the current Iced build. No toolkit is locked.
 
-## Recommendation
+## Initial recommendation from resource measurements
 
 Advance **Iced with Tiny Skia** to desktop validation. It had the smallest idle process-tree PSS on nested Wayland in both windows and the lowest RSS across all four comparisons. On X11 it used 1.42 MiB more PSS for quick reply and 2.57 MiB more for inbox than FLTK, while reaching visible text sooner in both views. This is a useful compromise for a Linux-first, multi-platform project with no GPU requirement. Its unresolved accessibility gap is material. Validate keyboard access, IME and assistive technology before committing to it.
 
@@ -49,4 +49,14 @@ In a separate 30-probe follow-up, FLTK X11 typing p95 was 16.6 ms and Iced Wayla
 
 Five additional Wayland inbox launches per toolkit produced startup ranges of 95.4–126.4 ms for Iced, 114.1–142.8 ms for Slint and 117.4–196.8 ms for FLTK. The slow Iced launch remains in the published data. Avoid inferring reliable tail latency from this sample.
 
-Before approval, reproduce on a physical Ubuntu desktop, check cold starts, input methods, keyboard-only flows and screen reader output. If Iced cannot expose the required controls, evaluate Slint against the real daemon budget before considering FLTK. Record the maintainer’s explicit selection here and in the master plan. No approval, Phase 1 implementation, OAuth configuration, production verification or release is implied.
+Before locking a frontend, check cold starts, input methods, keyboard-only flows and screen reader output on a physical Ubuntu desktop. Evaluate combined memory again when the daemon exists. Record the maintainer’s explicit production selection here and in the master plan.
+
+## Desktop accessibility on 2026-12-13
+
+The maintainer approved **evaluating Iced further, with Slint as the fallback**. The production choice remains open. The physical Ubuntu desktop was unavailable. We used the original Linux release binaries, a private desktop session, the Orca 46.1 screen reader and an AT-SPI 2.52 registry. Openbox managed the X11 windows. For Wayland we ran the clients in nested Weston. See the [protocol](../../benchmarks/README.md#orca-and-ibus-on-the-shortlisted-prototypes) and [results](../../benchmarks/results/README.md#desktop-accessibility).
+
+**Iced fails the screen reader check in this build.** Neither window registered an application tree on either display. Orca produced no named controls. The locked Iced 0.14.0 and iced_winit 0.14.1 manifests expose no AccessKit feature, and their selected Linux dependency graph contains no AccessKit or AT-SPI bridge. A keyboard shortcut cannot supply missing controls, roles, text editing semantics and focus events. Do not commit to an application-specific accessibility bridge before comparing its implementation, maintenance and runtime cost with the fallback.
+
+Slint registered both windows. The reply window exposed an entry, five labels and three buttons. The inbox exposed twelve labels and three buttons. Label counts alone do not establish whether a screen reader user can navigate individual messages or understand which account and row is selected.
+
+Both editors committed the expected UTF-8 bytes for € through IBus on X11. All eight test cases changed the footer after Ctrl+Enter or Page Down and exited with Escape. In the original builds, Orca did not generate the expected status wording in the 1.5 seconds after the action. These checks observe Orca’s speech generation with audio disabled. They leave native Wayland input methods, physical desktop behavior and full keyboard navigation open.

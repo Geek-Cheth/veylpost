@@ -1,6 +1,6 @@
 # Veylpost — Notification-first desktop email client
 
-**Status:** Phase 0 measured. Frontend approval pending. Implementation specification v2 · 13 December 2026
+**Status:** Phase 0 accessibility validation. Production frontend approval pending. Implementation specification v2 · 13 December 2026
 **Working name:** Veylpost (maintainer proposal)
 **Target:** Ubuntu/Linux first; Windows and macOS later
 **Distribution:** Free, open-source GitHub project; official builds with verified Google OAuth before broad public release
@@ -14,6 +14,8 @@ This document supersedes the earlier GTK/verification-first master plan. Product
 **2026-12-13 · Repository and licensing.** [Geek-Cheth/veylpost](https://github.com/Geek-Cheth/veylpost) is public. The maintainer permits use, modification, forks, contributions and commercial redistribution under [GPL version 3 only](LICENSE). Distributed GPL-covered derivative works must remain under those terms. Preserve [third-party notices](THIRD_PARTY_NOTICES.md). [Brand usage](BRANDING.md) is separate from copyright licensing.
 
 **2026-12-13 · Benchmark evidence.** The [Linux runs](benchmarks/results/README.md) include 36 primary launches, 18 account variations and 21 follow-up launches. The [decision record](docs/adr/0002-frontend.md) proposes Iced Tiny Skia for further validation. It used the least proportional memory under nested Wayland. FLTK led on X11. Only Slint exposed an accessible control tree in the test session. One Iced follow-up exceeded the inbox startup target. Verify those findings, real desktop input methods, screen reader behavior and cold startup before locking the frontend. There is no production daemon or 0.1 release yet.
+
+**2026-12-13 · Maintainer direction.** The maintainer approved advancing Iced Tiny Skia to desktop accessibility validation with Slint software retained as the fallback. This approval covers the comparison only. The [desktop protocol](benchmarks/README.md#orca-and-ibus-on-the-shortlisted-prototypes) checks screen reader output, keyboard actions and a synthetic input method sequence. Iced exposed no controls to Orca on X11 or nested Wayland. Slint exposed controls on both. The Iced build fails this accessibility check.
 
 ## 1. Product vision and locked decisions
 
