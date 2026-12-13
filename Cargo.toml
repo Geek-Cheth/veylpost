@@ -1,0 +1,16 @@
+[workspace]
+resolver = "3"
+members = ["crates/mock", "prototypes/*"]
+default-members = ["crates/mock"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+license = "GPL-3.0-only"
+publish = false
+
+[workspace.dependencies]
+veylpost-mock = { path = "crates/mock" }
+slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software", "software-renderer-systemfonts", "accessibility"] }
+iced = { version = "=0.14.0", default-features = false, features = ["tiny-skia", "thread-pool", "advanced-shaping", "x11", "wayland"] }
+fltk = { version = "=1.5.24", default-features = false, features = ["no-images", "use-wayland"] }

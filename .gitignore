@@ -1,0 +1,15 @@
+/target/
+/.local/
+.env*
+*.pem
+*client_secret*
+*credentials*.json
+*token*.json
+__pycache__/
+*.sqlite*
+*.db
+*.db-wal
+*.db-shm
+*.eml
+!tests/fixtures/*.eml
+/run.jsonl

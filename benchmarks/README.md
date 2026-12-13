@@ -1,0 +1,30 @@
+# Comparing the three UI spikes
+
+Build the [release workspace](../README.md) first. The Linux harness uses the Python standard library, python3-xlib, XTest, Xvfb and nested Weston. Use the distribution Python on Ubuntu 24.04. Install the additional test packages with your package manager.
+
+```sh
+apt install python3-xlib xauth xvfb weston
+benchmarks/run.sh --rounds 3 --idle 2 --probes 6 --accounts 5 > run.jsonl
+python3 benchmarks/summary.py run.jsonl
+```
+
+The wrapper creates a private X server with no TCP listener. Never inject events into your own desktop. The Wayland pass starts a temporary Weston kiosk compositor with the X11 backend, Pixman and the exact viewport size. DISPLAY is removed from the client environment during Wayland runs. X11 runs remove the Wayland variables. The tests require readable process smaps, normal font configuration and a 24-bit X display. Use `--backends x11` for an X-only host. Use `--accounts 1 5 10 20` to exercise routing variations. The synthetic workload always has 1,000 rows. The fake accounts do not open network connections.
+
+## Method
+
+1. Build once with Cargo’s default release optimizations. Stop build jobs and competing tests. Use the same host, fonts, session configuration and display sizes for all candidates. The order rotates by launch round. Each trial starts a new UI and a fresh mock provider, without flushing the OS page cache.
+2. Start a monotonic clock before process creation. Wait for a visible 560×360 quick window or 840×600 inbox. Check for light background and antialiased text in the common header using XGetImage. For Wayland the observed surface is Weston’s X11 output. This approximates first visible content, including compositor delay. It does not measure cold disk startup, physical display or end-to-end notification delay.
+3. A monitor walks every thread’s children recursively, deduplicating PIDs and summing PSS and RSS from Linux smaps_rollup. It records samples throughout startup, idle and interaction, sleeping 25 ms between scans. After 350 ms settling, take the median of idle samples. Peak is the highest observed simultaneous sum. Short-lived allocations and processes between samples can be missed. The X server, compositor, input driver and external OS services are outside the measured tree.
+4. Compute percentages of one logical CPU from summed user and system ticks including reaped children over measured monotonic intervals. Idle includes cursor activity. The active interval includes deliberate spacing, key input, IPC, focus and rendering. With a 100 Hz clock and two-second idle window one tick is about 0.5 percentage points. A zero means no measured ticks. Do not infer a daemon CPU budget from this.
+5. Use XTest to alternate F6 and observe the header color. Then type repeated x characters in the editor or issue Page Down, including the mock round trip. Time until a changed editor or first-row crop is observable, with 80 ms between probes. Timings include driver, polling, pixel transfer and scheduling costs. Cursor blinking and unrelated repaints can affect the first changed pixel. Treat small differences cautiously. Escape must return success and the application process group must disappear within a second of parent exit. Failed runs terminate with an error. Discard incomplete files.
+6. Each output line records a launch. Preserve the raw JSON lines. The summary reports medians across launches for PSS, RSS, CPU and startup, the maximum sampled PSS, and pooled median and nearest-rank p95 key timings. Memory is in MiB in the table and KiB in the raw data. CPU is percent and times are milliseconds.
+
+## Limits
+
+A virtual display omits real input devices, panel refresh, the user’s window manager and a full desktop session. Do not pool protocols or compare unlike counters across operating systems. Recheck the shortlist on an actual supported desktop with input methods, a screen reader, DPI changes, clipboard, keyboard navigation and both themes. Long soaks, wakeups, live synchronization, real notification actions, disk and network costs, HTML and cache limits require later components.
+
+## Interaction checks
+
+Run `benchmarks/run.sh --clipboard` with xclip installed. This resizes each quick window to 640×420, pastes a synthetic multiline string containing Latin, Greek and Arabic text, replaces the clipboard with a sentinel and checks that copying the selection restores the expected UTF-8 bytes. The test uses the initial keyboard focus. No personal clipboard is accessed.
+
+On Ubuntu with at-spi2-core, python3-dbus and dbus-daemon, run `benchmarks/accessibility.sh`. This starts a disposable session bus, accessibility registry and display, then counts accessible roles in each window. Set ATSPI_LIBEXEC if your distribution relocates the registry executables. A desktop frame alone means that no application tree was found in this test. A populated tree does not establish correct labels, tab order, announcement quality or assistive technology compatibility.

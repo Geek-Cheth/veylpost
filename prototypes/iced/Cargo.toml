@@ -1,0 +1,10 @@
+[package]
+name = "veylpost-iced"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+veylpost-mock.workspace = true
+iced.workspace = true

@@ -1,0 +1,52 @@
+# ADR 0002 · Frontend evaluation
+
+**Proposed on 2026-12-13. Maintainer approval is pending.** Keep Phase 0 open. No production toolkit has been selected.
+
+## Recommendation
+
+Advance **Iced with Tiny Skia** to desktop validation. It had the smallest idle process-tree PSS on nested Wayland in both windows and the lowest RSS across all four comparisons. On X11 it used 1.42 MiB more PSS for quick reply and 2.57 MiB more for inbox than FLTK, while reaching visible text sooner in both views. This is a useful compromise for a Linux-first, multi-platform project with no GPU requirement. Its unresolved accessibility gap is material. Validate keyboard access, IME and assistive technology before committing to it.
+
+Keep **Slint software** as the alternative if accessible controls cannot be delivered with Iced at reasonable cost. It exposed a Linux accessibility tree in the probe. Its measured quick window cost about seven additional MiB of PSS relative to Iced on both protocols, and the tested graph has more maintenance warnings. GPL-3.0-only fits the chosen project license.
+
+**FLTK** merits consideration on X11. It had the smallest X11 PSS, very low observed idle CPU, and the lowest active CPU in three of four cells. On Wayland its advantage in PSS reversed. It also brings a native C++ build, different rendering stacks across display systems and an unresolved accessibility gap. No candidate wins every workload.
+
+## Measurements
+
+The [method](../../benchmarks/README.md), [host and binaries](../../benchmarks/results/README.md) and [raw trials](../../benchmarks/results/linux.jsonl) are part of this decision. Each row includes three fresh process launches with warm OS caches, a five-account mock and one on-demand window. PSS and RSS are idle medians in MiB. Peak is the largest sampled sum of PSS. CPU is percent of a logical core. Startup, theme and input times are milliseconds. Input measures typing in quick reply and Page Down in the inbox. Each p95 has only 18 observations, so nearest rank selects the maximum.
+
+| Display | Mode | Accounts | UI | Runs | PSS | RSS | Peak PSS | Startup | Idle CPU | Active CPU | Theme | Input | Input p95 |
+|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| wayland | inbox | 5 | fltk | 3 | 13.95 | 24.83 | 14.03 | 122.1 | 0.00 | 5.63 | 18.1 | 18.4 | 23.8 |
+| wayland | inbox | 5 | iced | 3 | 11.20 | 17.96 | 12.16 | 116.2 | 0.00 | 8.09 | 21.9 | 23.6 | 113.9 |
+| wayland | inbox | 5 | slint | 3 | 17.77 | 25.10 | 18.73 | 126.6 | 0.00 | 8.97 | 23.9 | 19.9 | 36.6 |
+| wayland | quick | 5 | fltk | 3 | 10.80 | 21.11 | 11.10 | 120.0 | 0.00 | 2.87 | 17.0 | 17.6 | 31.5 |
+| wayland | quick | 5 | iced | 3 | 9.49 | 15.07 | 9.89 | 115.6 | 0.50 | 3.87 | 17.2 | 16.2 | 23.7 |
+| wayland | quick | 5 | slint | 3 | 16.67 | 22.88 | 17.05 | 106.1 | 0.50 | 6.06 | 20.2 | 16.1 | 21.5 |
+| x11 | inbox | 5 | fltk | 3 | 8.14 | 17.96 | 8.20 | 115.3 | 0.00 | 3.79 | 5.2 | 6.0 | 15.6 |
+| x11 | inbox | 5 | iced | 3 | 10.71 | 16.86 | 11.68 | 94.1 | 0.00 | 7.23 | 8.6 | 8.3 | 13.4 |
+| x11 | inbox | 5 | slint | 3 | 17.06 | 23.75 | 18.20 | 109.2 | 0.00 | 8.88 | 16.4 | 7.8 | 23.7 |
+| x11 | quick | 5 | fltk | 3 | 8.12 | 17.94 | 8.19 | 109.5 | 0.00 | 4.22 | 6.1 | 6.8 | 86.0 |
+| x11 | quick | 5 | iced | 3 | 9.54 | 15.07 | 9.68 | 85.6 | 1.00 | 3.46 | 7.5 | 6.1 | 8.3 |
+| x11 | quick | 5 | slint | 3 | 16.59 | 22.73 | 16.75 | 102.1 | 0.50 | 8.96 | 16.1 | 4.0 | 26.8 |
+
+All 18 quick windows showed the header within 207.1 ms and the 18 inbox windows within 161.8 ms. These satisfy the numerical thresholds for this narrow test. The specification’s cold-start and combined daemon budgets remain unverified. Even the apparent reversal between window sizes can reflect noise on a shared VM. Do not extrapolate two-second tick counts to day-long CPU use.
+
+The harness sampled two or three processes per launch, including the mock child and any extra descendants found during a scan. It checked for process-group exit after Escape. The [additional X11 launches](../../benchmarks/results/accounts.jsonl) exercised one, ten and twenty accounts alongside the primary five-account sample. This checks UI routing and paging with fixed synthetic data. Real mailboxes would add storage, connections and synchronization.
+
+## Interaction and validation
+
+All three experiments use the same fixture, draft, DejaVu Sans request, Unicode icons, window sizes, ten-row viewport, F6 theme shortcut, navigation and local simulation. Native controls, text metrics and spacing differ. The 1,000 messages are virtualized with a fixed ten-row window moved by one row or a page. This limits the comparison to keyboard and button paging. It does not test continuous inertial scrolling.
+
+Release builds, rustfmt, strict Clippy, the workspace test suite and the license inventory comparison passed locally. Three mock tests cover account/ID collisions for four account counts, bounded paging, UTF-8 output and malformed requests. Both modes were driven under Xvfb and Weston. Initial smoke runs exposed an unfocused Slint inbox and a Ctrl+Enter newline in FLTK. Both were corrected before the measured runs. On X11 all three initially focused the editor and passed byte-exact clipboard copy and paste after resizing. The test string contains Latin, Greek and Arabic text. Text round trips do not establish correct bidirectional shaping or IME composition.
+
+In a separate Xvfb run at 192 DPI with Xft.dpi set to 192, every toolkit doubled the window dimensions to 1120×720 and 1680×1200. This verifies initial geometry only. The isolated AT-SPI registry saw a window, labels, three buttons and an entry in Slint quick reply, and labels and buttons in the inbox. Only the desktop frame appeared for Iced and FLTK. Confirm with a real screen reader and a real input method on a supported desktop. An absent tree in this configuration is a blocker for accessible use until resolved.
+
+A separate, untimed process trace of Wayland inbox startup revealed brief dbus-send, gsettings and fc-match invocations in Slint and Iced. The FLTK trace showed the provider only. The monitor follows every discoverable descendant, but the 25 ms sampling interval cannot guarantee capture of each short helper’s maximum footprint. The reported peaks are lower bounds. Traced runs are excluded from timings.
+
+## Outliers and next gate
+
+In a separate 30-probe follow-up, FLTK X11 typing p95 was 16.6 ms and Iced Wayland paging p95 was 62.1 ms. Slint paging reached 86.7 ms p95 on that same display. The [longer sequences](../../benchmarks/results/README.md#follow-up-probes) show meaningful variation. The Iced Wayland inbox also took **1,186.7 ms** to show its header once, exceeding the experimental one-second target. The cause is unresolved.
+
+Five additional Wayland inbox launches per toolkit produced startup ranges of 95.4–126.4 ms for Iced, 114.1–142.8 ms for Slint and 117.4–196.8 ms for FLTK. The slow Iced launch remains in the published data. Avoid inferring reliable tail latency from this sample.
+
+Before approval, reproduce on a physical Ubuntu desktop, check cold starts, input methods, keyboard-only flows and screen reader output. If Iced cannot expose the required controls, evaluate Slint against the real daemon budget before considering FLTK. Record the maintainer’s explicit selection here and in the master plan. No approval, Phase 1 implementation, OAuth configuration, production verification or release is implied.
