@@ -25,6 +25,8 @@ This document supersedes the earlier GTK/verification-first master plan. Product
 
 **2026-12-13 · Laptop follow-up.** On [private displays](benchmarks/results/ubuntu-laptop.md#private-displays-on-the-same-laptop), the revised build completed 24 timing trials. Slint showed content sooner in all four comparisons. Iced used less memory and changed themes faster. All three prototypes passed clipboard checks. A clipboard service interrupted Orca before application testing. The Linux harness now uses a dedicated session bus without service activation and supports Ubuntu launchers that close file descriptor 3. These timings leave physical desktop latency open.
 
+**2026-12-13 · Accessibility harness.** The [Ubuntu 26.04 launcher check](benchmarks/results/ubuntu-laptop.md#launcher-verification-on-ubuntu-2604) confirmed separate benchmark output and diagnostics. The private session prevented GPaste startup. Orca still buffered speech output until shutdown, so the harness now requests line buffering only in the temporary test profile. The timeout preceded client launch and does not count as a toolkit failure.
+
 ## 1. Product vision and locked decisions
 
 A notification-first, privacy-first email client that monitors multiple Gmail accounts locally. Users can read a preview, reply, mark read or archive without opening the main client. The full inbox is available when needed, not a permanently running UI. Future providers and operating systems must be possible without replacing the core.

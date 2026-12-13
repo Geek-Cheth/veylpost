@@ -89,3 +89,11 @@ benchmarks/accessibility.sh
 The follow-up also checked the earlier files on the laptop. Both 24-row summaries matched their per-launch data across all eight combinations. The eight isolated accessibility observations matched the results above. Raw measurements remain in the laptop’s ignored build directory.
 
 The revised Slint executable had SHA-256 `927c998ea9a707ae67b0b9c4793a892c965410328040bd967770de8602a513f2`. The Iced and mock digests were unchanged. The FLTK clipboard and accessibility checks used `b2b6b4dea0c4f5907fff2f80d06b5e65b6049385b5c514506f2bcf5bc65d0633`.
+
+## Launcher verification on Ubuntu 26.04
+
+With [a906141](https://github.com/Geek-Cheth/veylpost/commit/a9061417f53f707ac287cda662918a0a5378c700), a single Slint quick reply on private Xvfb produced one parseable JSON line on stdout and progress on stderr. This short launcher check is excluded from the 24 timing trials.
+
+The private bus prevented GPaste activation. Orca 50.3 started, but the desktop probe timed out before launching a client. In a separate diagnostic, the debug file was empty for six seconds. When Orca stopped, it wrote 67,681 bytes including its startup announcement timestamped about 2.6 seconds after launch. A ten-second timeout could therefore miss speech that Orca had already generated.
+
+The [desktop probe](../desktop.py) now sets line buffering in a disposable Orca profile. It leaves the installed reader and the user's profile untouched. The ten-second startup limit and 1.5-second action observation window are unchanged. A timeout before application launch provides no evidence about either toolkit.

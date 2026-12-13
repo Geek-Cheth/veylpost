@@ -145,6 +145,16 @@ def x11_desktop(libexec, d):
 def main(runtime):
     libexec = Path(os.getenv("ATSPI_LIBEXEC", "/usr/libexec"))
     log = Path(runtime) / "orca.log"
+    # We read speech while Orca is running. A block-buffered debug file can
+    # hide startup and action messages until after their observation windows.
+    profile = Path(runtime) / "orca"
+    profile.mkdir()
+    (profile / "orca-customizations.py").write_text(
+        "from orca import debug\n"
+        "if debug.debugFile is not None:\n"
+        "    debug.debugFile.reconfigure(line_buffering=True)\n",
+        encoding="utf-8",
+    )
     os.environ.update(AT_SPI_BUS_ADDRESS=os.environ["DBUS_SESSION_BUS_ADDRESS"],
                       XDG_SESSION_TYPE="x11", XDG_RUNTIME_DIR=runtime, HOME=runtime,
                       XDG_CONFIG_HOME=runtime, XDG_CACHE_HOME=runtime, XDG_DATA_HOME=runtime,
