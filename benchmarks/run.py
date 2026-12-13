@@ -236,7 +236,8 @@ def main():
     parser.add_argument("--probes", type=int, default=6)
     parser.add_argument("--accounts", type=int, nargs="+", default=[5])
     parser.add_argument("--backends", nargs="+", choices=["x11", "wayland"], default=["x11", "wayland"])
-    parser.add_argument("--tools", nargs="+", choices=["slint", "iced", "fltk"], default=["slint", "iced", "fltk"])
+    parser.add_argument("--tools", nargs="+", choices=["slint", "iced", "fltk", "slint-baseline"],
+                        default=["slint", "iced", "fltk"])
     parser.add_argument("--modes", nargs="+", choices=SIZES, default=list(SIZES))
     args = parser.parse_args()
     if args.rounds < 1 or args.idle < .25 or not 1 <= args.probes <= 90:

@@ -17,6 +17,8 @@ This document supersedes the earlier GTK/verification-first master plan. Product
 
 **2026-12-13 · Maintainer direction.** The maintainer approved advancing Iced Tiny Skia to desktop accessibility validation with Slint software retained as the fallback. This approval covers the comparison only. The [desktop protocol](benchmarks/README.md#orca-and-ibus-on-the-shortlisted-prototypes) checks screen reader output, keyboard actions and a synthetic input method sequence. Iced exposed no controls to Orca on X11 or nested Wayland. Slint exposed controls on both. The Iced build fails this accessibility check.
 
+**2026-12-13 · Revised recommendation.** Slint’s status label now uses a polite live region. Orca generated the expected status text for quick reply and inbox on both displays after this change. [Results and limitations](docs/adr/0002-frontend.md#revised-recommendation) support testing Slint software next on physical Ubuntu hardware. The host only supported virtual displays. Native Wayland input methods, audible speech, message navigation and cold startup remain open. The production choice remains open and Phase 1 has not started. A [paired follow-up](docs/adr/0002-frontend.md#performance-after-adding-status-announcements) found similar idle memory and slower X11 quick reply startup with the revised Slint binary.
+
 ## 1. Product vision and locked decisions
 
 A notification-first, privacy-first email client that monitors multiple Gmail accounts locally. Users can read a preview, reply, mark read or archive without opening the main client. The full inbox is available when needed, not a permanently running UI. Future providers and operating systems must be possible without replacing the core.
@@ -224,7 +226,7 @@ Use workspace dependency management, explicit feature boundaries and Cargo.lock 
 
 | Phase | Work | Exit criteria |
 |---|---|---|
-| 0 | Workspace, ADRs, mock provider, comparable UI prototypes and memory harness | Linux results recorded. Desktop validation and maintainer agreement remain open. |
+| 0 | Workspace, ADRs, mock provider, comparable UI prototypes and memory harness | Virtual desktop checks recorded. Physical desktop validation and production toolkit approval remain open. |
 | 1 | Daemon, SQLite, IPC, account/sync model, fake clock/keyring, native notifications | Mock new mail triggers alert; UI closed; restart/resume tests |
 | 2 | Quick reply executable and notification activation | Correct mock account/thread; send/error/draft paths; memory measured |
 | 3 | Gmail provider and desktop OAuth development configuration | Real authorized test accounts connect, sync and send with permission; no token leakage |

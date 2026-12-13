@@ -60,3 +60,30 @@ The maintainer approved **evaluating Iced further, with Slint as the fallback**.
 Slint registered both windows. The reply window exposed an entry, five labels and three buttons. The inbox exposed twelve labels and three buttons. Label counts alone do not establish whether a screen reader user can navigate individual messages or understand which account and row is selected.
 
 Both editors committed the expected UTF-8 bytes for € through IBus on X11. All eight test cases changed the footer after Ctrl+Enter or Page Down and exited with Escape. In the original builds, Orca did not generate the expected status wording in the 1.5 seconds after the action. These checks observe Orca’s speech generation with audio disabled. They leave native Wayland input methods, physical desktop behavior and full keyboard navigation open.
+
+### Revised recommendation
+
+Advance **Slint software to physical desktop validation**. The change from the initial recommendation follows a concrete functional difference. Without a discoverable editor, a screen reader user cannot reliably navigate or edit an Iced reply. The measured memory savings do not justify accepting that limitation. Reconsider Iced if an accessible implementation can demonstrate the same functions within the resource targets. No framework is approved for production.
+
+Adding a polite live region to Slint’s existing status label produced the expected Orca output in all four cases. The same test detected no status announcements in the four original Slint cases. The Iced binary stayed unchanged and again exposed no controls. The [before](../../benchmarks/results/desktop-baseline.jsonl) and [after](../../benchmarks/results/desktop-live.jsonl) files preserve every case. A positive result identifies the expected status keyword. It does not verify pronunciation, word order or interruption behavior.
+
+Use the [manual checklist](../../benchmarks/README.md#physical-desktop-acceptance) for the remaining desktop checks. Prioritize message navigation, fast shortcuts immediately after composition, real speech, native Wayland input methods and focus return. Test cold startup separately. Keep Phase 0 open until the maintainer reviews this evidence and approves a production toolkit.
+
+### Performance after adding status announcements
+
+The first [twelve revised launches](../../benchmarks/results/slint-live.jsonl) had higher CPU and startup measurements than the earlier three-way trial. To check that observation, we ran the original and revised binaries in [alternating order](../../benchmarks/results/README.md#checking-the-resource-change). The original and revised UI processes used the same mock executable. All measurements below include the mock. Orca was stopped during these trials.
+
+On X11, quick reply startup was slower with the revised executable in each of the four pairs. The median within-pair increase was 60.5 ms. On nested Wayland the median within-pair change was a decrease of 35.0 ms. This is a reason to investigate X11 startup on dedicated hardware. These small samples do not establish that the new accessibility property caused the difference. The column medians below are computed separately for each binary and can differ from the median of the paired differences.
+
+| Display | Mode | Accounts | UI | Runs | PSS | RSS | Peak PSS | Startup | Idle CPU | Active CPU | Theme | Input | Input p95 |
+|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| wayland | inbox | 5 | slint | 4 | 17.69 | 25.03 | 18.81 | 176.8 | 0.00 | 11.39 | 28.9 | 22.2 | 47.8 |
+| wayland | inbox | 5 | slint-baseline | 4 | 17.62 | 24.95 | 18.65 | 167.0 | 0.00 | 10.16 | 31.1 | 23.5 | 55.4 |
+| wayland | quick | 5 | slint | 4 | 16.51 | 22.68 | 17.04 | 140.1 | 1.00 | 9.97 | 28.9 | 17.8 | 33.3 |
+| wayland | quick | 5 | slint-baseline | 4 | 16.60 | 22.79 | 17.09 | 161.9 | 0.25 | 10.48 | 30.3 | 17.1 | 32.9 |
+| x11 | inbox | 5 | slint | 4 | 17.00 | 23.70 | 17.89 | 93.3 | 0.00 | 12.65 | 17.3 | 12.2 | 45.6 |
+| x11 | inbox | 5 | slint-baseline | 4 | 17.09 | 23.78 | 18.01 | 98.1 | 0.00 | 10.62 | 17.5 | 7.2 | 22.0 |
+| x11 | quick | 5 | slint | 4 | 16.49 | 22.64 | 16.65 | 146.7 | 0.50 | 9.11 | 16.7 | 5.4 | 8.6 |
+| x11 | quick | 5 | slint-baseline | 4 | 16.46 | 22.59 | 16.58 | 87.0 | 0.00 | 9.42 | 17.2 | 5.4 | 11.4 |
+
+Median idle PSS differed by less than 0.1 MiB between the two builds in each case. Active CPU was higher for the revised inbox on both displays and slightly lower for quick reply. On X11 the revised inbox also had a higher paging p95 (45.6 ms versus 22.0 ms). Recheck those costs alongside the quick reply startup on dedicated hardware before drawing a conclusion about responsiveness.

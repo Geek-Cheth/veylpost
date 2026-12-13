@@ -64,7 +64,11 @@ slint::slint! {
                 }
                 HorizontalLayout {
                     height: 34px; spacing: 10px;
-                    Text { text: root.status; color: root.ink; font-size: 14px; vertical-alignment: center; }
+                    Text {
+                        text: root.status; color: root.ink; font-size: 14px; vertical-alignment: center;
+                        accessible-role: text;
+                        accessible-live-region: polite;
+                    }
                     Button { text: root.inbox ? "←   Prev" : "Cancel"; clicked => {
                         if root.inbox { root.action(-10); } else { root.close-window(); }
                     } }

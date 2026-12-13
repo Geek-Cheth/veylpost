@@ -4,7 +4,7 @@ A notification-first desktop email client in early development. The goal is to m
 
 **Phase 0 only.** These are independent frontend experiments with a synthetic mailbox. They cannot connect to Gmail, send mail, store credentials or deliver notifications. The production toolkit is undecided. There is no release binary.
 
-Iced used the least proportional memory on nested Wayland and FLTK led on X11. In the [Orca evaluation](docs/adr/0002-frontend.md#desktop-accessibility-on-2026-12-13), the screen reader could identify Slint’s editor and buttons on both displays. Iced exposed no controls. See the [raw measurements](benchmarks/results/README.md) and [physical desktop checklist](benchmarks/README.md#physical-desktop-acceptance).
+Iced used the least proportional memory on nested Wayland and FLTK led on X11. In the [Orca evaluation](docs/adr/0002-frontend.md#desktop-accessibility-on-2026-12-13), the screen reader could identify Slint’s editor and buttons on both displays. Iced exposed no controls. Slint is now the recommended candidate for physical desktop testing. See the [raw measurements](benchmarks/results/README.md) and [physical desktop checklist](benchmarks/README.md#physical-desktop-acceptance).
 
 ## Try the experiments
 

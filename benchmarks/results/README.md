@@ -39,3 +39,30 @@ The [desktop protocol](../README.md#orca-and-ibus-on-the-shortlisted-prototypes)
 Early harness trials had an IBus startup race and a missed Slint shortcut after input method composition. A separate X11 diagnostic reproduced a missing repaint with zero delay between modifier and Return. Spacing the key events produced a repaint. The published protocol waits for the XIM selection and active engine and uses an 85 ms xdotool delay for the shortcut. Rapid key combinations remain a limitation to test on hardware. The published files are complete protocol runs. Do not include their timings in the performance comparison.
 
 The [baseline](desktop-baseline.jsonl) uses binaries from commit `8fa581d` with the hashes listed above. Both clients passed the X11 Unicode commit check. Both footers repainted in each session. Iced exposed no tree in any of its four cases. Slint exposed all three named buttons in each case and the Reply entry on both displays. Orca did not generate a recognizable status announcement for either client in the action window.
+
+The [follow-up](desktop-live.jsonl) uses the same harness with a polite live region on the Slint footer. The Iced and mock digests stayed the same. The new Slint executable has SHA-256 `553f177349a2e732ab2c8b5ff3ed876d6dedfe562b2a0a8916eced84ec951cf8`. To reproduce the baseline, build commit `7b73e67`, which contains the harness and original Slint source. For the changed behavior, use the revised source and rebuild. Run the following after each build.
+
+```sh
+benchmarks/accessibility.sh --desktop > desktop.jsonl
+```
+
+After all accessibility services exit, use the following command for the [Slint performance follow-up](slint-live.jsonl). This is a separate measurement without a running screen reader. It cannot measure the incremental cost of an assistive technology session or isolate a causal effect of one source change on a shared host.
+
+```sh
+benchmarks/run.sh --tools slint --rounds 3 --idle 2 --probes 6 --accounts 5 > slint-live.jsonl
+python3 benchmarks/summary.py slint-live.jsonl
+```
+
+### Checking the resource change
+
+In the first twelve launches after the change, median idle PSS was 16.40–17.82 MiB across the four cases. Median startup was 173.3–207.8 ms and active CPU was 10.63–19.76% of one logical core. The latter two ranges were higher than in the earlier Slint trials. To control for changing host conditions we repeated both binaries in the same session.
+
+For the [paired comparison](slint-paired.jsonl), keep a copy of the original Slint executable from the baseline build. Name it `target/release/veylpost-slint-baseline` next to the current release binaries. Verify both digests and use the same mock for both. The extra toolkit argument only changes which executable the harness launches. The default comparison remains unchanged.
+
+```sh
+sha256sum target/release/veylpost-slint-baseline target/release/veylpost-slint target/release/veylpost-mock
+benchmarks/run.sh --tools slint-baseline slint --rounds 4 --idle 2 --probes 6 --accounts 5 > slint-paired.jsonl
+python3 benchmarks/summary.py slint-paired.jsonl
+```
+
+The app pairs alternate launch order within each display and window to balance the first launch. Each cell includes four paired rounds. These are fresh processes with warm caches, no active screen reader and a dedicated mock child per launch. Keep these results separate from the original three-way comparison.
