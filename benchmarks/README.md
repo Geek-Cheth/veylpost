@@ -3,12 +3,12 @@
 Build the [release workspace](../README.md) first. The Linux harness uses the Python standard library, python3-xlib, XTest, Xvfb and nested Weston. Use the distribution Python on Ubuntu 24.04. Install the additional test packages with your package manager.
 
 ```sh
-apt install python3-xlib xauth xvfb weston
+apt install python3-xlib xauth xvfb weston dbus-daemon
 benchmarks/run.sh --rounds 3 --idle 2 --probes 6 --accounts 5 > run.jsonl
 python3 benchmarks/summary.py run.jsonl
 ```
 
-The wrapper creates a private X server with no TCP listener. Never inject events into your own desktop. The Wayland pass starts a temporary Weston kiosk compositor with the X11 backend, Pixman and the exact viewport size. DISPLAY is removed from the client environment during Wayland runs. X11 runs remove the Wayland variables. The tests require readable process smaps, normal font configuration and a 24-bit X display. Use `--backends x11` for an X-only host. Use `--accounts 1 5 10 20` to exercise routing variations. The synthetic workload always has 1,000 rows. The fake accounts do not open network connections.
+The wrapper creates a private X server with no TCP listener. It clears inherited display and input method addresses and starts a temporary session bus with automatic service activation disabled. It keeps progress on stderr even when an older xvfb-run merges output or a newer one closes file descriptor 3. Never inject events into your own desktop. The Wayland pass starts a temporary Weston kiosk compositor with the X11 backend, Pixman and the exact viewport size. DISPLAY is removed from the client environment during Wayland runs. X11 runs remove the Wayland variables. The tests require readable process smaps, normal font configuration and a 24-bit X display. Use `--backends x11` for an X-only host. Use `--accounts 1 5 10 20` to exercise routing variations. The synthetic workload always has 1,000 rows. The fake accounts do not open network connections.
 
 ## Method
 
@@ -38,7 +38,7 @@ apt install openbox orca ibus xdotool xclip
 benchmarks/accessibility.sh --desktop > desktop.jsonl
 ```
 
-The wrapper starts a private display and D-Bus session. The test creates a temporary home and runs Orca in English with the audio server disconnected. It reads the speech output Orca generates, removes the private debug log on normal exit and writes only counts, control names and booleans. Do not share debug logs. Never point the automation at a personal desktop.
+The wrapper starts a private display and a [D-Bus session](session.conf) with no service directories. The harness starts the accessibility services itself. This prevents D-Bus from launching unrelated services such as GPaste and desktop portals during the test. The test creates a temporary home and runs Orca in English with the audio server disconnected. It reads the speech output Orca generates, removes the private debug log on normal exit and writes only counts, control names and booleans. Do not share debug logs. Never point the automation at a personal desktop.
 
 - On X11, Openbox must activate the test process. The harness waits for the US IBus engine and XIM selection, then replaces the draft via Ctrl+Shift+U, 20ac, Enter. Selecting and copying must return the exact UTF-8 bytes for € after overwriting the clipboard with a sentinel. This covers one commit sequence. It leaves conversion candidates, cancellation and complex preedit behavior open.
 - On nested Weston, only the client uses Wayland. The host screen reader and input driver run on Xvfb. There is no Wayland input method test. Each launch uses a new compositor to avoid sampling the previous window.

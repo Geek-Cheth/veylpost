@@ -23,6 +23,8 @@ This document supersedes the earlier GTK/verification-first master plan. Product
 
 **2026-12-13 · Ubuntu laptop evidence.** The [GNOME run](benchmarks/results/ubuntu-laptop.md) completed 56 launches on Wayland and XWayland with five synthetic accounts. Iced used 8.46–9.14 MiB less idle PSS. Only Slint exposed controls on the isolated accessibility bus. Personal accessibility settings were off and unchanged. The application came from `8fa581d`, before Slint’s live region change. Keep Slint as the candidate for interactive testing. Native screen reader speech, keyboard navigation, input methods, scaling and cold startup remain unverified. No production toolkit has been selected.
 
+**2026-12-13 · Laptop follow-up.** On [private displays](benchmarks/results/ubuntu-laptop.md#private-displays-on-the-same-laptop), the revised build completed 24 timing trials. Slint showed content sooner in all four comparisons. Iced used less memory and changed themes faster. All three prototypes passed clipboard checks. A clipboard service interrupted Orca before application testing. The Linux harness now uses a dedicated session bus without service activation and supports Ubuntu launchers that close file descriptor 3. These timings leave physical desktop latency open.
+
 ## 1. Product vision and locked decisions
 
 A notification-first, privacy-first email client that monitors multiple Gmail accounts locally. Users can read a preview, reply, mark read or archive without opening the main client. The full inbox is available when needed, not a permanently running UI. Future providers and operating systems must be possible without replacing the core.

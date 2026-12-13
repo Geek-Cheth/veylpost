@@ -55,3 +55,37 @@ The trial did not time first paint or interactive latency. No production daemon,
 475ecef047795284a1e5b97f754a050aeb871c6226005eb7d1c31b13af94f5d3  veylpost-iced
 305c788552e82041db52b01a767b5a8f17e23fe1f7f06cd8869f3f3267ce4d74  veylpost-mock
 ```
+
+## Private displays on the same laptop
+
+The follow-up used [f0d2506](https://github.com/Geek-Cheth/veylpost/commit/f0d25060b8386dd6cfcecbb56f3960cc68067d98) including the Slint live region fix. It ran on Xvfb and nested Weston 14.0.2 with Pixman. These are software display timings on the laptop. They cannot establish physical GNOME latency or cold startup. Do not pool them with the desktop results above.
+
+The runner completed 24 launches with five synthetic accounts, three repetitions per row, two idle seconds and six probes per action. The [measurement protocol](../README.md#method) reports median proportional and resident memory in MiB, maximum sampled peak PSS in MiB, CPU as a percentage of one core and times in milliseconds. Input means typing for quick reply and paging for the inbox. With 18 observations per row the nearest-rank input p95 is the slowest observed action.
+
+| Display | Window | Toolkit | PSS | RSS | Peak PSS | Startup | Idle CPU % | Active CPU % | Theme | Input | Input p95 |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Weston | Inbox | Iced | 12.28 | 20.28 | 13.34 | 82.2 | 0.00 | 4.38 | 14.0 | 14.2 | 16.1 |
+| Weston | Inbox | Slint | 20.46 | 30.64 | 21.45 | 72.7 | 0.00 | 4.30 | 20.2 | 12.9 | 19.0 |
+| Weston | Quick reply | Iced | 10.53 | 17.30 | 11.08 | 75.9 | 0.50 | 2.44 | 13.1 | 12.2 | 14.9 |
+| Weston | Quick reply | Slint | 20.18 | 29.18 | 20.99 | 70.8 | 0.50 | 3.23 | 20.1 | 11.1 | 12.3 |
+| Xvfb | Inbox | Iced | 11.81 | 19.13 | 12.56 | 57.0 | 0.00 | 3.94 | 3.7 | 4.1 | 5.8 |
+| Xvfb | Inbox | Slint | 20.37 | 29.91 | 21.03 | 42.9 | 0.00 | 3.68 | 16.8 | 3.2 | 18.9 |
+| Xvfb | Quick reply | Iced | 10.59 | 17.31 | 10.75 | 61.5 | 0.50 | 1.82 | 3.0 | 1.9 | 3.3 |
+| Xvfb | Quick reply | Slint | 20.64 | 29.64 | 20.81 | 38.8 | 0.00 | 3.46 | 16.3 | 1.9 | 3.4 |
+
+Slint displayed initial content 5.1–22.7 ms sooner across these four comparisons. Iced used 8.18–10.05 MiB less proportional memory and switched themes faster in each case. Median input latency alone hides the 18.9 ms slowest Slint inbox action on Xvfb. These small samples support follow-up testing, especially for paging.
+
+All three prototypes passed the multilingual clipboard round trip on Xvfb. The static accessibility check found Slint’s reply entry and three buttons, plus three inbox buttons. Neither Iced nor FLTK registered controls. The initial Orca 50.3 run stopped before testing any prototype when the disposable session activated GPaste and its empty clipboard history caused an error.
+
+Ubuntu 26.04’s xvfb-run closed file descriptor 3, which the original shell wrappers used for diagnostics. The runner invoked the Python programs directly inside private displays for this batch. To repeat the workload with the revised wrappers, use the following commands after a locked release build.
+
+```sh
+benchmarks/run.sh --tools slint iced --rounds 3 --idle 2 --probes 6 --accounts 5 > run.jsonl
+python3 benchmarks/summary.py run.jsonl
+benchmarks/run.sh --clipboard
+benchmarks/accessibility.sh
+```
+
+The follow-up also checked the earlier files on the laptop. Both 24-row summaries matched their per-launch data across all eight combinations. The eight isolated accessibility observations matched the results above. Raw measurements remain in the laptop’s ignored build directory.
+
+The revised Slint executable had SHA-256 `927c998ea9a707ae67b0b9c4793a892c965410328040bd967770de8602a513f2`. The Iced and mock digests were unchanged. The FLTK clipboard and accessibility checks used `b2b6b4dea0c4f5907fff2f80d06b5e65b6049385b5c514506f2bcf5bc65d0633`.

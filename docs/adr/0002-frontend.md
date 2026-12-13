@@ -94,4 +94,6 @@ The [physical desktop measurements](../../benchmarks/results/ubuntu-laptop.md) s
 
 The GNOME session had accessibility disabled. In a separate accessibility session on the native displays, Slint exposed the expected controls on both Wayland and XWayland. Iced exposed no application tree. These findings reproduce the earlier static control difference on hardware. The application revision predates Slint’s live region fix. The test provides no evidence of audible announcements on that desktop.
 
+A [separate laptop run](../../benchmarks/results/ubuntu-laptop.md#private-displays-on-the-same-laptop) used the revised build on private software displays. Slint showed content 5.1–22.7 ms sooner and used 8.18–10.05 MiB more proportional memory than Iced. Iced changed themes faster. Input medians were similar, but the slowest Xvfb inbox page took 18.9 ms for Slint and 5.8 ms for Iced. Three launches per combination are too few to predict real-world tail latency. The private desktop clipboard checks passed for all three toolkits.
+
 **Decision pending.** Retain Slint for interactive validation. Verify the revised client’s navigation and announcements with a screen reader, native composition, focus return and startup on hardware. Reconsider Iced if it can provide an accessible editor and controls with a measured resource advantage. No framework is locked.
