@@ -1,0 +1,8 @@
+{"backend": "x11", "toolkit": "iced", "mode": "quick", "registered": false, "buttons": 0, "entries": 0, "labels": 0, "ibus_commit": true, "status_repaint": true, "action_speech": false, "orca_controls": [], "orca_reply": false}
+{"backend": "x11", "toolkit": "slint", "mode": "quick", "registered": true, "buttons": 3, "entries": 1, "labels": 5, "ibus_commit": true, "status_repaint": true, "action_speech": true, "orca_controls": [], "orca_reply": false}
+{"backend": "x11", "toolkit": "iced", "mode": "inbox", "registered": false, "buttons": 0, "entries": 0, "labels": 0, "status_repaint": true, "action_speech": false, "orca_controls": []}
+{"backend": "x11", "toolkit": "slint", "mode": "inbox", "registered": true, "buttons": 3, "entries": 0, "labels": 12, "status_repaint": true, "action_speech": true, "orca_controls": []}
+{"backend": "wayland", "toolkit": "iced", "mode": "quick", "registered": false, "buttons": 0, "entries": 0, "labels": 0, "status_repaint": true, "action_speech": false, "orca_controls": [], "orca_reply": false}
+{"backend": "wayland", "toolkit": "slint", "mode": "quick", "registered": true, "buttons": 3, "entries": 1, "labels": 5, "status_repaint": true, "action_speech": true, "orca_controls": [], "orca_reply": false}
+{"backend": "wayland", "toolkit": "iced", "mode": "inbox", "registered": false, "buttons": 0, "entries": 0, "labels": 0, "status_repaint": true, "action_speech": false, "orca_controls": []}
+{"backend": "wayland", "toolkit": "slint", "mode": "inbox", "registered": true, "buttons": 3, "entries": 0, "labels": 12, "status_repaint": true, "action_speech": true, "orca_controls": []}

@@ -12,6 +12,7 @@ import time
 import dbus
 
 from accessibility import roles
+from orca_speech import announced_controls, speech
 from run import BIN, SIZES, backend, crop, display, error, header, key, light, until
 
 
@@ -40,13 +41,6 @@ def application_roles(bus, pid):
         if daemon.GetConnectionUnixProcessID(name) == pid:
             return Counter(roles(bus, name, path))
     return Counter()
-
-
-def speech(log, offset=0):
-    with log.open("rb") as stream:
-        stream.seek(offset)
-        lines = stream.read().decode(errors="replace").splitlines()
-    return [line.split("SPEECH OUTPUT: ", 1)[1] for line in lines if "SPEECH OUTPUT: " in line]
 
 
 def press(*keys):
@@ -79,7 +73,6 @@ def active_window(d, pid):
 
 
 def probe(bus, log, d, protocol, env, outer, toolkit, mode):
-    offset = log.stat().st_size
     with process(BIN / ("veylpost-" + toolkit), mode, env=env) as app:
         w = outer or until(lambda: active_window(d, app.pid), "foreground client")
         until(lambda: light(header(w)) and len(set(header(w)[1::4])) > 12, "visible header")
@@ -107,15 +100,16 @@ def probe(bus, log, d, protocol, env, outer, toolkit, mode):
         result["action_speech"] = any(
             ("bytes" if mode == "quick" else "accounts") in line
             for line in speech(log, action_offset))
+        controls = set()
         for k in ["Tab"] * 6 + ["shift+Tab"] * 2:
+            offset = log.stat().st_size
             press(k)
             time.sleep(.7)
+            controls.update(announced_controls(speech(log, offset)))
         names = ["Theme", "Cancel", "Simulate"] if mode == "quick" else ["Theme", "Prev", "Next"]
-        output = speech(log, offset)
-        result["orca_controls"] = [n for n in names if any(n in line and "push button" in line
-                                                          for line in output)]
+        result["orca_controls"] = [name for name in names if name in controls]
         if mode == "quick":
-            result["orca_reply"] = any("Reply entry" in line for line in output)
+            result["orca_reply"] = "Reply" in controls
         key(d, "Escape")
         if app.wait(timeout=5):
             raise RuntimeError("Unclean application exit")

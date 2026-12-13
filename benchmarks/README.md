@@ -42,8 +42,14 @@ The wrapper starts a private display and a [D-Bus session](session.conf) with no
 
 - On X11, Openbox must activate the test process. The harness waits for the US IBus engine and XIM selection, then replaces the draft via Ctrl+Shift+U, 20ac, Enter. Selecting and copying must return the exact UTF-8 bytes for € after overwriting the clipboard with a sentinel. This covers one commit sequence. It leaves conversion candidates, cancellation and complex preedit behavior open.
 - On nested Weston, only the client uses Wayland. The host screen reader and input driver run on Xvfb. There is no Wayland input method test. Each launch uses a new compositor to avoid sampling the previous window.
-- On both displays, the registry lookup matches each launched PID. Counts use the AT-SPI roles for push button, entry and label. Ctrl+Enter in quick reply or Page Down in inbox must change the footer pixels. The test looks for “bytes” or “accounts” in Orca speech generated within 1.5 seconds of the action. It then sends six Tabs and two reverse Tabs and looks for named push buttons and the Reply entry. Escape must close the window successfully.
+- On both displays, the registry lookup matches each launched PID. Counts use the AT-SPI roles for push button, entry and label. Ctrl+Enter in quick reply or Page Down in inbox must change the footer pixels. The test looks for “bytes” or “accounts” in Orca speech generated within 1.5 seconds of the action. It then sends six Tabs and two reverse Tabs. The [speech parser](orca_speech.py) matches the known labels and roles in the speech recorded for each key press. It accepts “push button” or “button” and requires the Reply field to have the “entry” role. A label and role can appear together or in consecutive speech records within that key press. Voice metadata and earlier announcements do not count. Escape must close the window successfully.
 - A successful command means keyboard and input method checks passed and at least one prototype in each view and display provided an Orca reference. Inspect each row separately. An empty control list or missing application registration is an accessibility failure for that prototype. A changed footer alone cannot confirm the operation or its announcement. This test measures generated text, not audible speech, complete reading order or usability.
+
+Run the parser tests without starting a desktop or Orca. The fixtures include combined and split speech, unexpected roles and unrelated utterances.
+
+```sh
+python3 -m unittest discover -s benchmarks -p 'test_*.py'
+```
 
 ### Passive probe on a logged-in Linux desktop
 

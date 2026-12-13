@@ -27,6 +27,8 @@ This document supersedes the earlier GTK/verification-first master plan. Product
 
 **2026-12-13 · Accessibility harness.** The [Ubuntu 26.04 launcher check](benchmarks/results/ubuntu-laptop.md#launcher-verification-on-ubuntu-2604) confirmed separate benchmark output and diagnostics. The private session prevented GPaste startup. Orca still buffered speech output until shutdown, so the harness now requests line buffering only in the temporary test profile. The timeout preceded client launch and does not count as a toolkit failure.
 
+**2026-12-13 · Orca speech format.** The [first complete Orca 50.3 run](benchmarks/results/ubuntu-laptop.md#orca-503-speech-records) confirmed status speech in all four Slint cases. The control check failed because the parser expected a different button role and a single speech record. Retain the failed rows and verify the revised parser on private displays. Audible speech and physical keyboard navigation remain open.
+
 ## 1. Product vision and locked decisions
 
 A notification-first, privacy-first email client that monitors multiple Gmail accounts locally. Users can read a preview, reply, mark read or archive without opening the main client. The full inbox is available when needed, not a permanently running UI. Future providers and operating systems must be possible without replacing the core.

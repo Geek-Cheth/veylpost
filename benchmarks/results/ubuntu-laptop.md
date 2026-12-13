@@ -97,3 +97,11 @@ With [a906141](https://github.com/Geek-Cheth/veylpost/commit/a9061417f53f707ac28
 The private bus prevented GPaste activation. Orca 50.3 started, but the desktop probe timed out before launching a client. In a separate diagnostic, the debug file was empty for six seconds. When Orca stopped, it wrote 67,681 bytes including its startup announcement timestamped about 2.6 seconds after launch. A ten-second timeout could therefore miss speech that Orca had already generated.
 
 The [desktop probe](../desktop.py) now sets line buffering in a disposable Orca profile. It leaves the installed reader and the user's profile untouched. The ten-second startup limit and 1.5-second action observation window are unchanged. A timeout before application launch provides no evidence about either toolkit.
+
+## Orca 50.3 speech records
+
+The [first complete run](ubuntu-orca50-initial.jsonl) with line buffering on [ef08576](https://github.com/Geek-Cheth/veylpost/commit/ef08576a5b8dee970da114c0d6fd44e3e9764531) reached all eight cases and exited with status 1. Both X11 editors committed the expected Unicode character. All eight actions repainted the footer. Slint registered its controls and generated the expected status keywords in all four cases. Iced registered no controls and generated no matching status speech.
+
+The command failed its control reference check. The original parser expected a label and “push button” or “Reply entry” on a single line. In the laptop diagnostic, Orca 50.3 spoke labels and roles using different voices and logged them separately. AT-SPI 2.60.4 supplied the shorter role name “button”. The empty control lists therefore cannot establish that Orca omitted those announcements. The original rows remain unmodified.
+
+The [revised check](../README.md#orca-and-ibus-on-the-shortlisted-prototypes) accepts both role names and adjacent records from a single Tab or Shift+Tab observation. A fresh run is needed to evaluate the new parser because the saved summaries omit speech text.
