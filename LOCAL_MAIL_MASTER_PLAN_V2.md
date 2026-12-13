@@ -27,7 +27,9 @@ This document supersedes the earlier GTK/verification-first master plan. Product
 
 **2026-12-13 · Accessibility harness.** The [Ubuntu 26.04 launcher check](benchmarks/results/ubuntu-laptop.md#launcher-verification-on-ubuntu-2604) confirmed separate benchmark output and diagnostics. The private session prevented GPaste startup. Orca still buffered speech output until shutdown, so the harness now requests line buffering only in the temporary test profile. The timeout preceded client launch and does not count as a toolkit failure.
 
-**2026-12-13 · Orca speech format.** The [first complete Orca 50.3 run](benchmarks/results/ubuntu-laptop.md#orca-503-speech-records) confirmed status speech in all four Slint cases. The control check failed because the parser expected a different button role and a single speech record. Retain the failed rows and verify the revised parser on private displays. Audible speech and physical keyboard navigation remain open.
+**2026-12-13 · Orca speech format.** The [first complete Orca 50.3 run](benchmarks/results/ubuntu-laptop.md#orca-503-speech-records) confirmed status speech in all four Slint cases. The control check failed because the parser expected a different button role and a single speech record. The failed rows are preserved alongside the recheck.
+
+**2026-12-13 · Ubuntu accessibility recheck.** The [Orca 50.3 results](benchmarks/results/ubuntu-laptop.md#verified-keyboard-announcements) match the eight Orca 46.1 observations. On both private displays, Slint exposed the reply field and buttons and generated the expected status announcements. Iced repainted both windows but exposed no controls to Orca. Recommend Slint software for its demonstrated accessibility despite the memory cost. Audible speech, native input methods, message navigation, focus, scaling, cold startup and maintainer approval remain open. No toolkit is locked.
 
 ## 1. Product vision and locked decisions
 
@@ -236,7 +238,7 @@ Use workspace dependency management, explicit feature boundaries and Cargo.lock 
 
 | Phase | Work | Exit criteria |
 |---|---|---|
-| 0 | Workspace, ADRs, mock provider, comparable UI prototypes and memory harness | Physical memory and static control checks recorded. Interactive desktop checks and toolkit approval remain open. |
+| 0 | Workspace, ADRs, mock provider, comparable UI prototypes and memory harness | Physical memory and automated keyboard and speech checks recorded. Interactive desktop checks and toolkit approval remain open. |
 | 1 | Daemon, SQLite, IPC, account/sync model, fake clock/keyring, native notifications | Mock new mail triggers alert; UI closed; restart/resume tests |
 | 2 | Quick reply executable and notification activation | Correct mock account/thread; send/error/draft paths; memory measured |
 | 3 | Gmail provider and desktop OAuth development configuration | Real authorized test accounts connect, sync and send with permission; no token leakage |

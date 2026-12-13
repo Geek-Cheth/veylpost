@@ -4,7 +4,7 @@ A notification-first desktop email client in early development. The goal is to m
 
 **Phase 0 only.** These are independent frontend experiments with a synthetic mailbox. They cannot connect to Gmail, send mail, store credentials or deliver notifications. The production toolkit is undecided. There is no release binary.
 
-On a [physical Ubuntu laptop](benchmarks/results/ubuntu-laptop.md), Iced used about 9 MiB less idle proportional memory than Slint. Only Slint exposed its editor and buttons with accessibility enabled. Slint remains the candidate for [interactive desktop testing](benchmarks/README.md#physical-desktop-acceptance). See the [frontend evaluation](docs/adr/0002-frontend.md) for the tradeoffs and [measurement archive](benchmarks/results/README.md) for the earlier experiments.
+On a [physical Ubuntu laptop](benchmarks/results/ubuntu-laptop.md), Iced used about 9 MiB less idle proportional memory than Slint. Only Slint exposed its editor and buttons with accessibility enabled. The [Orca 50.3 keyboard checks](benchmarks/results/ubuntu-laptop.md#verified-keyboard-announcements) confirmed Slint’s control names and status announcements on private displays. We recommend Slint software, pending [interactive desktop testing](benchmarks/README.md#physical-desktop-acceptance) and maintainer approval. See the [frontend evaluation](docs/adr/0002-frontend.md) for the tradeoffs and [measurement archive](benchmarks/results/README.md) for the earlier experiments.
 
 ## Try the experiments
 

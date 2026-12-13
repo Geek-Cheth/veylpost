@@ -104,4 +104,21 @@ The [first complete run](ubuntu-orca50-initial.jsonl) with line buffering on [ef
 
 The command failed its control reference check. The original parser expected a label and “push button” or “Reply entry” on a single line. In the laptop diagnostic, Orca 50.3 spoke labels and roles using different voices and logged them separately. AT-SPI 2.60.4 supplied the shorter role name “button”. The empty control lists therefore cannot establish that Orca omitted those announcements. The original rows remain unmodified.
 
-The [revised check](../README.md#orca-and-ibus-on-the-shortlisted-prototypes) accepts both role names and adjacent records from a single Tab or Shift+Tab observation. A fresh run is needed to evaluate the new parser because the saved summaries omit speech text.
+The [revised check](../README.md#orca-and-ibus-on-the-shortlisted-prototypes) accepts both role names and adjacent records from a single Tab or Shift+Tab observation. The saved summaries omit speech text, so we ran the check again.
+
+## Verified keyboard announcements
+
+The [eight new observations](ubuntu-orca50.jsonl) used the [eb1e7e8 harness](https://github.com/Geek-Cheth/veylpost/commit/eb1e7e804cf8ac2659440f55377e9ceef46cd44b) and the same release executables built from `f0d2506`. Orca 50.3 and AT-SPI 2.60.4 ran on private Xvfb and nested Weston. The command completed in 95 seconds with exit status 0 and empty stderr. The harness requires at least one complete control reference per window and display. Slint supplied all four references.
+
+| Observation | Slint software | Iced Tiny Skia |
+|---|---|---|
+| Registered application tree | 4 of 4 | 0 of 4 |
+| All three expected buttons identified during Tab navigation | 4 of 4 | 0 of 4 |
+| Reply entry identified in quick reply | 2 of 2 | 0 of 2 |
+| Expected status keyword generated after the action | 4 of 4 | 0 of 4 |
+| Visible footer changed | 4 of 4 | 4 of 4 |
+| X11 input method committed € | 1 of 1 | 1 of 1 |
+
+Only the control and reply speech fields changed from the [original laptop rows](ubuntu-orca50-initial.jsonl). The new rows match the [Orca 46.1 reference](desktop-live.jsonl) byte for byte. The two runs used different environments and versions. This agreement covers only the recorded observations. Audio was disabled. Native GNOME speech, complete focus order, reading individual messages and native Wayland composition remain unverified.
+
+The first launcher attempt stalled in `stty size` before Xvfb or the probe started. The completed command was `benchmarks/accessibility.sh --desktop </dev/null`. The shared wrapper now redirects stdin itself. A temporary in-memory observer checked for missed synthetic labels. The runner reported no missed labels, saved no raw speech logs and removed its test processes and temporary profile.
